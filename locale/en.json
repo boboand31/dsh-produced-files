@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Produced files",
+    "description": "Adds a folder button below the composer that lists files DSH produced across sessions: Word, PDF, PowerPoint, Excel, images, code/text, other files, and inferred output folders. Files can be grouped by session with color-coded session bars; click a session name to filter to that session. A Filter button left of Refresh chooses output types, a Group button toggles session grouping, and the row actions copy the path or show the file location in the system file manager (same action as the right-sidebar preview button). Only files recorded in session logs (presented, written, edited, or captured as live workspace changes) appear; files created by shell scripts that were never recorded and files removed from disk are not previewable."
+  }
+}
