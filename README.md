@@ -8,7 +8,7 @@
 
 ## 安装
 
-**环境要求**：DeepSeek Harness `0.2.2-rc.1` ～ `0.2.x`（在 `0.2.2-rc.5` 上开发与验证）；Desktop 或 Web 版均可。点击文件夹行打开系统文件管理器：Windows 用 `explorer.exe`，macOS 用 `open`，Linux 用 `xdg-open`。
+**环境要求**：DeepSeek Harness `0.3.0-rc.2` ～ `0.3.x`（在 `0.3.0-rc.5` 上验证）；Desktop 或 Web 版均可。DSH `0.2.x` 的用户请使用 [v0.2.0 Release](https://github.com/boboand31/dsh-produced-files/releases/tag/v0.2.0)。点击文件夹行打开系统文件管理器：Windows 用 `explorer.exe`，macOS 用 `open`，Linux 用 `xdg-open`。
 
 ### 方式一：从 GitHub 直接安装（推荐）
 
@@ -26,7 +26,7 @@ github:boboand31/dsh-produced-files
 plugin_manager(action: "install_bundle", target: "github:boboand31/dsh-produced-files")
 ```
 
-> 提示：此方式需要主机能够访问 GitHub；`0.2.2-rc.5` 及更早版本在桌面/Web 配置中自带插件管理器。如果安装时提示无法访问 GitHub 或超时，请改用方式二。
+> 提示：此方式需要主机能够访问 GitHub；DSH `0.3.x` 的桌面/Web 配置自带插件管理器。如果安装时提示无法访问 GitHub 或超时，请改用方式二。
 
 ### 方式二：下载 Release 压缩包安装
 
@@ -65,7 +65,7 @@ plugin_manager(action: "remove_bundle", target: "dsh-produced-files")
   - 「隐藏缺失」开关（默认打开）隐藏磁盘上已不存在的文件，并显示缺失数量（只统计当前类型筛选下可见的文件）；
   - 点击文件行，在右侧边栏预览（Office、PDF、图片、代码等由宿主预览器处理）；
   - 点击文件夹行，在系统文件管理器中打开该文件夹；
-  - 行尾有两个按钮：左侧「复制路径」和右侧「显示文件位置」；「显示文件位置」的图标与行为与右侧边栏打开文件时右上角的同名按钮一致——文件走宿主 Session Remote 的 `openWorkspacePath({ path, action: "reveal" })`，等价的失败提示也一致，不会关闭面板；文件夹条目则通过插件自己的 Host 路由在文件管理器中选中它；
+  - 行尾有两个按钮：左侧「复制路径」和右侧「显示文件位置」；「显示文件位置」的图标与行为与右侧边栏打开文件时右上角的同名按钮一致——通过 DSH 0.3 的 `remote.desktopFiles.open({ path, action: "reveal" })` 在系统文件管理器中定位并选中该文件或文件夹，失败提示也一致，不会关闭面板；
   - 刷新按钮重新扫描会话日志。
 - 面板关闭再打开（包括预览后再次打开）时会保留搜索词、范围、会话筛选和分组折叠状态、滚动位置（同会话内）；切换到另一个会话时重置为「全部」、空搜索并清除会话筛选和折叠状态。
 - 键盘：打开后焦点落在搜索框，Tab / Shift+Tab 在面板内循环，Esc 优先关闭筛选弹层，再按一次关闭面板并回到「产出文件」按钮。
@@ -107,7 +107,7 @@ Host 端插件通过 `ctx.sessionPersistence` 读取已持久化的会话日志�
 - 列表只记录路径与元数据，不保存文件内容；文件被移动或删除后无法预览。
 - 预览依赖文件所属会话仍存在于会话存储中，且文件仍在磁盘上。
 - 打开文件夹由 Host 调用系统文件管理器（Windows 为 `explorer.exe`），需要 Host 进程有权限启动该进程；该接口只接受当前列表中已有的路径，并要求 `Content-Type: application/json`、拒绝跨源的 HTTP `Origin`。文件行的「显示文件位置」和右侧边栏预览的同一按钮一样依赖 Host 桌面能力，Host 不支持时会提示“无法显示文件位置，请重试”。
-- 路由 `GET /api/dsh-produced-files` 与 `POST /api/dsh-produced-files/reveal` 与宿主其他本地 API 一样面向本机回环地址，不提供额外的用户鉴权。
+- 路由 `GET /api/dsh-produced-files` 与 `POST /api/dsh-produced-files/reveal` 在 DSH 0.3 中声明 `auth: 'required'`，与宿主其他 API 一样需要 DSH 浏览器会话的 Peer 认证，并受 Host / Origin 来源校验保护；未认证请求会被拒绝。
 - Host 会在内存中按会话缓存扫描结果，以会话持久化的 revision 判断是否需要重新读取；只读取有变化的会话日志。
 
 ## 作者
@@ -118,5 +118,6 @@ boboand31（GitHub：[@boboand31](https://github.com/boboand31)）
 
 ## 版本记录
 
+- **v0.3.0**：适配 DSH `0.3.x`——「显示文件位置」改用 `remote.desktopFiles.open({ path, action: "reveal" })`（文件与文件夹都在系统文件管理器中定位选中）；HTTP 路由声明 `auth: 'required'`；`engines.dsh` 更新为 `>=0.3.0-rc.2 <0.4.0-0`。功能与 v0.2.0 相同，DSH `0.2.x` 用户请继续使用 v0.2.0。
 - **v0.2.0**：支持全类型文件（Word / PDF / PPT / Excel / 图片 / 代码文本 / 其他）与产出文件夹；按类型筛选；按会话分组、可点击会话名筛选、行首同色竖条、可折叠分组；行尾「复制路径」+「显示文件位置」（与右侧边栏预览按钮同接口）；会话专属颜色标签与文件类型图标。
 - **v0.1.0**：首个版本，仅列出 Word / PDF / PPT / Excel 文档与产出文件夹，支持筛选（仅文档）、隐藏缺失、右侧边栏预览与打开文件夹。

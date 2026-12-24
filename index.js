@@ -539,6 +539,7 @@ export function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: ROUTE,
+    auth: 'required',
     resource: async () => {
       let body
       try {
@@ -554,6 +555,7 @@ export function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: REVEAL_ROUTE,
+    auth: 'required',
     handler: (req, res) => revealOutputFolder(ctx, req, res),
   }))
 }

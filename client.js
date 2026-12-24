@@ -499,17 +499,12 @@ window.__ModuleLoader__.load({
       locateInflight = file.path
       setStore({ locatingPath: file.path, notice: null })
       try {
-        const isFolder = file.kind === 'folder' || file.isDir === true
-        if (isFolder) {
-          await postReveal(file.path, 'reveal')
-        } else {
-          const sessionRemote = clientCtx && clientCtx.remote && clientCtx.remote.session
-          if (!sessionRemote || typeof sessionRemote.openWorkspacePath !== 'function') {
-            throw new Error('workspace path reveal unavailable')
-          }
-          const result = await sessionRemote.openWorkspacePath({ path: file.path, action: 'reveal' })
-          if (!result || result.ok !== true) throw new Error('reveal failed')
+        const desktopFiles = clientCtx && clientCtx.remote && clientCtx.remote.desktopFiles
+        if (!desktopFiles || typeof desktopFiles.open !== 'function') {
+          throw new Error('desktop file reveal unavailable')
         }
+        const result = await desktopFiles.open({ path: file.path, action: 'reveal' })
+        if (!result || result.ok !== true) throw new Error('reveal failed')
       } catch (err) {
         setStore({ notice: copy().revealLocationFailed })
       } finally {
@@ -1629,7 +1624,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'sidebarRight', 'remote', 'remote.session'],
+      inject: ['slots', 'locale', 'sidebarRight', 'remote', 'remote.desktopFiles'],
 
       apply(ctx) {
         clientCtx = ctx
