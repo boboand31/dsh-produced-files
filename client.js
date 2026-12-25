@@ -494,13 +494,30 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /**
+     * Resolve the Host desktop-file Remote namespace across DSH releases.
+     * DSH 0.4 renamed the Cordis associated service key from `remote.desktopFiles`
+     * to `remote:desktopFiles`; the 0.3 key stays readable here for older Hosts.
+     */
+    function resolveDesktopFilesService() {
+      if (!clientCtx) return undefined
+      const candidates = []
+      if (typeof clientCtx.get === 'function') {
+        for (const key of ['remote:desktopFiles', 'remote.desktopFiles']) {
+          try { candidates.push(clientCtx.get(key)) } catch { /* not registered in this DSH version */ }
+        }
+      }
+      if (clientCtx.remote && clientCtx.remote.desktopFiles) candidates.push(clientCtx.remote.desktopFiles)
+      return candidates.find(candidate => candidate && typeof candidate.open === 'function')
+    }
+
     async function revealLocation(file) {
       if (file.exists === false || locateInflight !== null) return
       locateInflight = file.path
       setStore({ locatingPath: file.path, notice: null })
       try {
-        const desktopFiles = clientCtx && clientCtx.remote && clientCtx.remote.desktopFiles
-        if (!desktopFiles || typeof desktopFiles.open !== 'function') {
+        const desktopFiles = resolveDesktopFilesService()
+        if (!desktopFiles) {
           throw new Error('desktop file reveal unavailable')
         }
         const result = await desktopFiles.open({ path: file.path, action: 'reveal' })
@@ -1624,7 +1641,9 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'sidebarRight', 'remote', 'remote.desktopFiles'],
+      // Only the version-independent `remote` root is required at activation;
+      // the desktopFiles namespace is resolved lazily by resolveDesktopFilesService().
+      inject: ['slots', 'locale', 'sidebarRight', 'remote'],
 
       apply(ctx) {
         clientCtx = ctx

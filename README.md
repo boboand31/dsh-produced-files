@@ -2,13 +2,13 @@
 
 在聊天输入框下方加一个「产出文件」文件夹按钮，点开后是一个跨会话的产出概览面板，列出通过 DSH 产出的各类文件（Word、PDF、PPT、Excel、图片、代码/文本及其他类型）和产出的文件夹，并可按类型筛选显示。
 
-![产出文件插件界面示意：按会话分组、类型筛选、彩色会话标识、复制路径与显示文件位置](docs/preview.png)
+![产出文件插件界面示意：按会话分组，同一列表中混合展示 Word 文档、PPT 演示文稿与图片等产出](docs/preview.png)
 
-*界面示意（示例数据）：按会话分组、点击会话名筛选、按类型筛选、右侧边栏预览、复制路径与显示文件位置。*
+*界面示意（示例数据）：列表中混合展示 Word 文档（蓝色 W）、PPT 演示文稿（橙色 P）与图片（青绿色图标），并按会话分组、自动着色；还支持 PDF、Excel、代码/文本、其他文件与文件夹。*
 
 ## 安装
 
-**环境要求**：DeepSeek Harness `0.3.0-rc.2` ～ `0.3.x`（在 `0.3.0-rc.5` 上验证）；Desktop 或 Web 版均可。DSH `0.2.x` 的用户请使用 [v0.2.0 Release](https://github.com/boboand31/dsh-produced-files/releases/tag/v0.2.0)。点击文件夹行打开系统文件管理器：Windows 用 `explorer.exe`，macOS 用 `open`，Linux 用 `xdg-open`。
+**环境要求**：DeepSeek Harness `0.3.0-rc.2` ～ `0.3.x`，以及 `0.4.0-alpha.1` ～ `0.4.x`（`0.3.0-rc.5` 上实测；`0.4.0-alpha.1` 按官方升级指南与源码完成适配）；Desktop 或 Web 版均可。DSH `0.2.x` 的用户请使用 [v0.2.0 Release](https://github.com/boboand31/dsh-produced-files/releases/tag/v0.2.0)。点击文件夹行打开系统文件管理器：Windows 用 `explorer.exe`，macOS 用 `open`，Linux 用 `xdg-open`。
 
 ### 方式一：从 GitHub 直接安装（推荐）
 
@@ -65,7 +65,7 @@ plugin_manager(action: "remove_bundle", target: "dsh-produced-files")
   - 「隐藏缺失」开关（默认打开）隐藏磁盘上已不存在的文件，并显示缺失数量（只统计当前类型筛选下可见的文件）；
   - 点击文件行，在右侧边栏预览（Office、PDF、图片、代码等由宿主预览器处理）；
   - 点击文件夹行，在系统文件管理器中打开该文件夹；
-  - 行尾有两个按钮：左侧「复制路径」和右侧「显示文件位置」；「显示文件位置」的图标与行为与右侧边栏打开文件时右上角的同名按钮一致——通过 DSH 0.3 的 `remote.desktopFiles.open({ path, action: "reveal" })` 在系统文件管理器中定位并选中该文件或文件夹，失败提示也一致，不会关闭面板；
+  - 行尾有两个按钮：左侧「复制路径」和右侧「显示文件位置」；「显示文件位置」的图标与行为与右侧边栏打开文件时右上角的同名按钮一致——在 DSH 0.3 / 0.4 中均通过 `desktopFiles.open({ path, action: "reveal" })` 在系统文件管理器中定位并选中该文件或文件夹，失败提示也一致，不会关闭面板（插件会按 DSH 版本自动解析 `remote:desktopFiles` 或 `remote.desktopFiles` 服务）；
   - 刷新按钮重新扫描会话日志。
 - 面板关闭再打开（包括预览后再次打开）时会保留搜索词、范围、会话筛选和分组折叠状态、滚动位置（同会话内）；切换到另一个会话时重置为「全部」、空搜索并清除会话筛选和折叠状态。
 - 键盘：打开后焦点落在搜索框，Tab / Shift+Tab 在面板内循环，Esc 优先关闭筛选弹层，再按一次关闭面板并回到「产出文件」按钮。
@@ -118,6 +118,7 @@ boboand31（GitHub：[@boboand31](https://github.com/boboand31)）
 
 ## 版本记录
 
+- **v0.4.0**：兼容 DSH `0.4.x`（`0.4.0-alpha.1` 起），同时继续支持 `0.3.x`。DSH 0.4 把 Cordis 关联服务键从 `remote.desktopFiles` 改为 `remote:desktopFiles`；客户端不再写死带版本的注入键，而是在点击时按顺序解析 `remote:desktopFiles`（0.4）与 `remote.desktopFiles`（0.3），`inject` 只保留通用的 `remote`。`engines.dsh` 更新为 `>=0.3.0-rc.2 <0.4.0 || >=0.4.0-alpha.1 <0.5.0-0`。功能与 v0.3.0 相同。
 - **v0.3.0**：适配 DSH `0.3.x`——「显示文件位置」改用 `remote.desktopFiles.open({ path, action: "reveal" })`（文件与文件夹都在系统文件管理器中定位选中）；HTTP 路由声明 `auth: 'required'`；`engines.dsh` 更新为 `>=0.3.0-rc.2 <0.4.0-0`。功能与 v0.2.0 相同，DSH `0.2.x` 用户请继续使用 v0.2.0。
 - **v0.2.0**：支持全类型文件（Word / PDF / PPT / Excel / 图片 / 代码文本 / 其他）与产出文件夹；按类型筛选；按会话分组、可点击会话名筛选、行首同色竖条、可折叠分组；行尾「复制路径」+「显示文件位置」（与右侧边栏预览按钮同接口）；会话专属颜色标签与文件类型图标。
 - **v0.1.0**：首个版本，仅列出 Word / PDF / PPT / Excel 文档与产出文件夹，支持筛选（仅文档）、隐藏缺失、右侧边栏预览与打开文件夹。
