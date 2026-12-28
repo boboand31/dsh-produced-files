@@ -118,6 +118,7 @@ boboand31（GitHub：[@boboand31](https://github.com/boboand31)）
 
 ## 版本记录
 
+- **v0.4.1**：修复在 DSH `0.3.x` 上点击行尾「显示文件位置」（小文件夹图标）只提示「无法显示文件位置，请重试」、不打开系统文件管理器的问题。原因是解析 `desktopFiles` 服务时，未注入命名空间的上下文直接读取 `ctx.remote.desktopFiles` 会被 Cordis 拒绝并抛错，导致已通过 `ctx.get` 找到的服务没被使用；现在每个查找都单独隔离并安全回退。已在 DSH `0.3.0-rc.5` 上实测可以打开文件管理器并定位文件；`0.4.x` 的 `remote:desktopFiles` 解析路径保持不变。
 - **v0.4.0**：兼容 DSH `0.4.x`（`0.4.0-alpha.1` 起），同时继续支持 `0.3.x`。DSH 0.4 把 Cordis 关联服务键从 `remote.desktopFiles` 改为 `remote:desktopFiles`；客户端不再写死带版本的注入键，而是在点击时按顺序解析 `remote:desktopFiles`（0.4）与 `remote.desktopFiles`（0.3），`inject` 只保留通用的 `remote`。`engines.dsh` 更新为 `>=0.3.0-rc.2 <0.4.0 || >=0.4.0-alpha.1 <0.5.0-0`。功能与 v0.3.0 相同。
 - **v0.3.0**：适配 DSH `0.3.x`——「显示文件位置」改用 `remote.desktopFiles.open({ path, action: "reveal" })`（文件与文件夹都在系统文件管理器中定位选中）；HTTP 路由声明 `auth: 'required'`；`engines.dsh` 更新为 `>=0.3.0-rc.2 <0.4.0-0`。功能与 v0.2.0 相同，DSH `0.2.x` 用户请继续使用 v0.2.0。
 - **v0.2.0**：支持全类型文件（Word / PDF / PPT / Excel / 图片 / 代码文本 / 其他）与产出文件夹；按类型筛选；按会话分组、可点击会话名筛选、行首同色竖条、可折叠分组；行尾「复制路径」+「显示文件位置」（与右侧边栏预览按钮同接口）；会话专属颜色标签与文件类型图标。

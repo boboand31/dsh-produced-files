@@ -1,6 +1,6 @@
 {
   "name": "dsh-produced-files",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "description": "Folder button in the chat composer that lists files produced by DeepSeek Harness across sessions (Word, PDF, PowerPoint, Excel, images, code/text, other files, and output folders), with session grouping, clickable session filters, type filter, search, sidebar preview, show-file-location, and path copy.",

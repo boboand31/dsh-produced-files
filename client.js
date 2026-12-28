@@ -501,14 +501,25 @@ window.__ModuleLoader__.load({
      */
     function resolveDesktopFilesService() {
       if (!clientCtx) return undefined
-      const candidates = []
+      // ctx.get reads a registered service without an inject requirement, so the
+      // same plugin works whether the Host registers the dotted 0.3 key or the
+      // colon 0.4 key. Each lookup is isolated: a missing/forbidden service throws.
       if (typeof clientCtx.get === 'function') {
         for (const key of ['remote:desktopFiles', 'remote.desktopFiles']) {
-          try { candidates.push(clientCtx.get(key)) } catch { /* not registered in this DSH version */ }
+          try {
+            const service = clientCtx.get(key)
+            if (service && typeof service.open === 'function') return service
+          } catch (err) { /* not available in this DSH version */ }
         }
       }
-      if (clientCtx.remote && clientCtx.remote.desktopFiles) candidates.push(clientCtx.remote.desktopFiles)
-      return candidates.find(candidate => candidate && typeof candidate.open === 'function')
+      // Last resort for a context that does not expose get(): reading the dotted
+      // property only succeeds when this plugin injected that namespace service.
+      try {
+        const remote = clientCtx.remote
+        const service = remote && remote.desktopFiles
+        if (service && typeof service.open === 'function') return service
+      } catch (err) { /* namespace not injected in this DSH version */ }
+      return undefined
     }
 
     async function revealLocation(file) {
